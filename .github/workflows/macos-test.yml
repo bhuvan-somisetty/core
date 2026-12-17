@@ -42,7 +42,7 @@ jobs:
 
       - name: Uninstall CMake
         run: |
-          brew uninstall --force cmake
+          brew uninstall --force --ignore-dependencies cmake
 
       - name: Uninstall NodeJS and NPM
         run: |
