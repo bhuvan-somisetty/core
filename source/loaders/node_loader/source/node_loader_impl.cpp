@@ -5049,8 +5049,8 @@ void node_loader_impl_destroy_safe_impl(struct loader_impl_node_type *node_impl,
 		node_impl->threadsafe_func_call.abort(env);
 		node_impl->threadsafe_func_await.abort(env);
 		node_impl->threadsafe_func_destroy.abort(env);
-		node_impl->threadsafe_future_delete.abort(env);
 		node_impl->threadsafe_future_await.abort(env);
+		node_impl->threadsafe_future_delete.abort(env);
 	}
 
 	/* Clear persistent references */
