@@ -33,6 +33,7 @@ execute_process(
 		${MEMCHECK_TEST_FILTER}
 		--force-new-ctest-process
 		--test-action memcheck
+		--output-on-failure
 		--timeout 5400
 	RESULT_VARIABLE res
 )
