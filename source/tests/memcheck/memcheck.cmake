@@ -8,6 +8,10 @@ if(NOT DEFINED MEMCHECK_TEST AND DEFINED ENV{MEMCHECK_TEST})
 	set(MEMCHECK_TEST "$ENV{MEMCHECK_TEST}")
 endif()
 
+if(NOT MEMCHECK_TEST)
+	set(MEMCHECK_TEST "^metacall-node-(test|call-test|async-test|event-loop-test|inline-test)$")
+endif()
+
 if(MEMCHECK_TEST)
 	set(MEMCHECK_TEST_FILTER --tests-regex "${MEMCHECK_TEST}")
 endif()
