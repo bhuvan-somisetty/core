@@ -344,9 +344,6 @@ struct loader_impl_threadsafe_type
 
 		node_loader_impl_exception(env, status);
 
-		/* Use the amoun of available threads as initial thread count */
-		unsigned int processor_count = std::thread::hardware_concurrency();
-
 		/* Register safety function for controlling release of thread safe function */
 		threadsafe_function_released.store(false);
 
@@ -362,7 +359,7 @@ struct loader_impl_threadsafe_type
 
 		status = napi_create_threadsafe_function(env, func_safe_ptr,
 			nullptr, threadsafe_func_name,
-			0, processor_count,
+			0, 1,
 			this, release_safe ? finalize_callback : finalize_cb_null,
 			safe_cast.context, &node_loader_impl_func_call_js_safe<T>,
 			&threadsafe_function);
