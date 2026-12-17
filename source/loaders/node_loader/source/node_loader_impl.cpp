@@ -327,6 +327,7 @@ struct loader_impl_threadsafe_type
 {
 	napi_threadsafe_function threadsafe_function = nullptr;
 	std::atomic<bool> threadsafe_function_released{};
+	std::string threadsafe_name;
 
 	void initialize(napi_env env, std::string name, void (*safe_func_ptr)(napi_env, T *), bool release_safe = false)
 	{
@@ -349,10 +350,13 @@ struct loader_impl_threadsafe_type
 
 		/* Register safety function for controlling release of thread safe function */
 		threadsafe_function_released.store(false);
+		threadsafe_name = name;
 
 		auto finalize_callback = [](napi_env, void *finalize_data, void *) {
 			loader_impl_threadsafe_type *threadsafe_function = static_cast<loader_impl_threadsafe_type *>(finalize_data);
 			threadsafe_function->threadsafe_function_released.store(true);
+			fprintf(stderr, "[tsfn] finalized %s\n", threadsafe_function->threadsafe_name.c_str());
+			fflush(stderr);
 		};
 
 		auto finalize_cb_null = static_cast<void (*)(napi_env, void *, void *)>(nullptr);
@@ -363,11 +367,14 @@ struct loader_impl_threadsafe_type
 		status = napi_create_threadsafe_function(env, func_safe_ptr,
 			nullptr, threadsafe_func_name,
 			0, processor_count,
-			this, release_safe ? finalize_callback : finalize_cb_null,
+			this, finalize_callback,
 			safe_cast.context, &node_loader_impl_func_call_js_safe<T>,
 			&threadsafe_function);
 
 		node_loader_impl_exception(env, status);
+
+		(void)release_safe;
+		(void)finalize_cb_null;
 	}
 
 	void invoke(loader_impl_async_safe_type<T> &async_safe)
@@ -429,6 +436,9 @@ struct loader_impl_threadsafe_type
 	void abort(napi_env env)
 	{
 		napi_status status = napi_release_threadsafe_function(threadsafe_function, napi_tsfn_abort);
+
+		fprintf(stderr, "[tsfn] abort %s status %d\n", threadsafe_name.c_str(), (int)status);
+		fflush(stderr);
 
 		node_loader_impl_exception(env, status);
 	}
