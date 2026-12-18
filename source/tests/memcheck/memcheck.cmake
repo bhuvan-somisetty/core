@@ -9,7 +9,7 @@ if(NOT DEFINED MEMCHECK_TEST AND DEFINED ENV{MEMCHECK_TEST})
 endif()
 
 if(NOT MEMCHECK_TEST)
-	set(MEMCHECK_TEST "^metacall-node-(test|call-test|async-test|event-loop-test|inline-test)$")
+	set(MEMCHECK_TEST "^metacall-node-(test|call-test|async-test|async-multiple-test|event-loop-test|event-loop-signal-test|inline-test|reentrant-test|port-await-test|fail-test|fail-env-var-test|fail-load-leak-test|clear-mem-test|destroy-finalizer-test|await-chain-test|exception-test|native-code-test|extension-test|conversion-test|multithread-deadlock-test|async-resources-test)$")
 endif()
 
 if(MEMCHECK_TEST)
